@@ -40,6 +40,20 @@ can be checked later. The source acquisition remains incomplete to verify
 because the original source mount and comparison output are unavailable.
 The second pass took 97.58 seconds.
 
+On 2026-11-25, a separate controlled live diagnostic began with the data
+volume mounted writable. Two read-only remount syntaxes failed with
+`mount_hfs: Invalid argument`. A small ARMv7 helper then called the normal,
+non-forced `unmount("/mnt2", 0)` and returned success. Every subsequent
+mount check omitted `/mnt2`. Diagnostic executables were copied only to
+`/var/tmp` on the `/dev/md0` ramdisk, as verified by `df` and resolved path
+inspection. No keybag or personal file was read during the diagnostic, no
+passcode was submitted, and no kernel patch or disk-image operation was
+performed. Unmounting can flush prior journal state; no device write audit
+was available to establish whether that occurred or whether background
+system activity wrote elsewhere. The phone was left in the SSH ramdisk
+with its data volume unmounted. Probe sources, binaries and their hashes
+are retained privately outside this repository.
+
 To repeat the comparison, run `python3 scripts/verify_private_manifest.py`
 with the current host directory, the private manifest path and a new output
 path outside the host directory. The command returns a nonzero exit code

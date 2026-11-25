@@ -11,15 +11,18 @@
 - The benchmark uses the host's standard cryptographic backend, synthetic
   parameters and in-memory fixtures. Raw throughput cannot establish
   measured performance on Apple A4 or account for iOS retry policies.
-- A later SSH session confirmed live mount flags and selected paths. Kernel
-  version, CPU output, UID service and sustained USB reliability remain
-  unverified.
+- A later live diagnostic identified the ramdisk kernel as 10B329 and
+  matched three IOKit services. AppleKeyStore and IOAESAccelerator user
+  clients opened, and a custom-key AES control succeeded. The UID-mask call
+  returned `kIOReturnNotPrivileged`; a usable UID-backed path remains
+  unverified. Sustained USB reliability remains untested.
 - The `inspect-device` command needs the existing SSH forward, a trusted
   host key and interactive authentication. It reports selected paths and
   mount flags only. The toolkit has no proven route from those facts to the
   original device passcode.
-- The ramdisk root reports iOS 6.1.3 and the mounted system reports 7.1.2.
-  The running kernel version and AppleKeyStore compatibility are unverified.
-  The encrypted BAG1-protected payload remains opaque to the parser.
+- The ramdisk root and running kernel report build 10B329 while the
+  installed system reports 11D257. AppleKeyStore user-client opening works,
+  but compatibility with the installed system keybag is unverified. The
+  encrypted BAG1-protected payload remains opaque to the parser.
 - The project supplies a prepared local repository. GitHub CI will first
   run when the contents are pushed to a configured GitHub repository.
