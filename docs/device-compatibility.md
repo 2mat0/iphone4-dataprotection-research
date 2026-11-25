@@ -35,3 +35,10 @@ but does not validate a passcode candidate. The ramdisk has no observed
 standalone AppleKeyStore or IOAESAccelerator extension at the checked paths.
 A driver may be built into the kernel, so path absence cannot resolve the
 hardware capability.
+
+A later directory listing confirmed `/mnt2/keybags/systembag.kb` (about
+3.0 KB) and `/mnt2/keybags/backup_keys_cache.db` (about 32 KB). The shell
+provided `ls`, `mount`, and `cat`, but no `uname`, `sysctl`, `sw_vers`,
+`hostinfo`, or `ioreg` on its standard path. No keybag bytes were collected.
+Automated approval review rejected a proposed transfer of the complete
+system keybag because it contains sensitive encrypted key material.

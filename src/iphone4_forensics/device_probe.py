@@ -4,7 +4,7 @@ import subprocess
 
 
 REMOTE_PROBE = """PATH=/bin:/sbin:/usr/bin:/usr/sbin
-for path in /System/Library/PrivateFrameworks/MobileKeyBag.framework /System/Library/Frameworks/Security.framework /System/Library/Frameworks/IOKit.framework /System/Library/Extensions/AppleKeyStore.kext /System/Library/Extensions/IOAESAccelerator.kext /dev/disk0 /dev/rdisk0 /usr/sbin/sysctl /sbin/sysctl /usr/bin/uname /bin/uname; do
+for path in /System/Library/PrivateFrameworks/MobileKeyBag.framework /System/Library/Frameworks/Security.framework /System/Library/Frameworks/IOKit.framework /System/Library/Extensions/AppleKeyStore.kext /System/Library/Extensions/IOAESAccelerator.kext /dev/disk0 /dev/rdisk0 /usr/sbin/sysctl /sbin/sysctl /usr/bin/uname /bin/uname /mnt2/keybags/systembag.kb /mnt2/keybags/backup_keys_cache.db; do
     if test -e "$path"; then printf 'present %s\\n' "$path"; fi
 done
 mount | while read -r source on point flags; do

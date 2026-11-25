@@ -16,6 +16,7 @@ builds and CI request setuptools 80.9.0.
 | Inventory | SHA-256 of abc matched the known digest. Identical copies grouped, symlink and FIFO skipped, and added/changed/missing files detected. Test input bytes, mtime and ctime matched before and after reading. |
 | Live assessment | Restricted socket in sandbox. Initial noninteractive authentication failed. Two authenticated follow-up sessions collected live mount flags and verified selected paths. See the compatibility report. |
 | `PYTHONPATH=src python3 -m iphone4_forensics.cli inspect-device --port 6414` | Authenticated run returned mount flags and five selected system paths. UID verifier access remains unverified. |
+| Directory check on the ramdisk | The expected `systembag.kb` and `backup_keys_cache.db` names were present under `/mnt2/keybags`. Contents were not read. |
 | GitHub CI | Workflow prepared. Hosted execution pending a repository and push. |
 
 After the device probe change, the local test suite ran 11 tests in 0.944 s.
