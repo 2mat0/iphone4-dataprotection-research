@@ -1,6 +1,10 @@
 import os
 import plistlib
+import hashlib
+import json
+import subprocess
 import struct
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -146,6 +150,28 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(backup_inventory.compare(backup_inventory.inventory(root), first),
                              {"missing": ["b"], "added": ["c"], "changed": ["a"],
                               "skipped_changed": False})
+
+    def test_independent_rehash_command(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            source = base / "source"
+            source.mkdir()
+            (source / "a").write_bytes(b"original")
+            manifest = base / "manifest.json"
+            manifest.write_text(json.dumps({
+                "schema": 1,
+                "files": {"a": {"size": 8, "sha256": hashlib.sha256(b"original").hexdigest()}},
+            }))
+            script = Path(__file__).resolve().parents[1] / "scripts/verify_private_manifest.py"
+            first = base / "first.json"
+            command = [sys.executable, str(script), str(source), str(manifest), str(first)]
+            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            self.assertTrue(json.loads(first.read_text())["all_manifest_files_match"])
+            (source / "a").write_bytes(b"modified")
+            second = base / "second.json"
+            command[-1] = str(second)
+            self.assertEqual(subprocess.run(command, capture_output=True).returncode, 1)
+            self.assertEqual(json.loads(second.read_text())["changed"], ["a"])
 
 
 class DeviceProbeTests(unittest.TestCase):

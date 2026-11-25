@@ -52,6 +52,7 @@ used by this command to verify the original passcode.
 - [Architecture and historical sources](docs/architecture.md)
 - [Source review and feasibility](docs/research-findings.md)
 - [Device compatibility](docs/device-compatibility.md)
+- [Offline ramdisk compatibility](docs/offline-compatibility.md)
 - [Synthetic cryptography](docs/cryptography.md)
 - [Forensic workflow](docs/forensic-workflow.md)
 - [Host preservation record](docs/preservation-record.md)

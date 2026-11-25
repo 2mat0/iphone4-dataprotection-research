@@ -22,6 +22,8 @@ builds and CI request setuptools 80.9.0.
 | Independent PIN fixtures | 0000 recovered after 1 check, 4827 after 4,828 checks. Wrong verifier yielded no match in a 100-candidate negative run. |
 | Ramdisk and mounted system plists | Ramdisk root reported 6.1.3 (10B329), mounted `/mnt1` reported 7.1.2 (11D257). Running kernel build still unverified. |
 | Host recovery directory | 5,653 files and 3,193,133,734 bytes inventoried in 123.21 s. Private manifest and acquisition record created outside the repository. One independently rehashed file matched. Completeness remains unverified. |
+| Independent full rehash | A separate streaming SHA-256 implementation matched all 5,653 files to the private manifest. Zero missing, added, changed, unreadable, or special entries. Full per-file results and a hash-linked addendum are private. Source completeness remains unverified. |
+| Rehash negative case | A synthetic changed file produced exit code 1 and a `changed` entry. |
 | `python3 scripts/validate_host_crypto.py` | NIST AES-256-CBC encryption and decryption and RFC 2202 HMAC-SHA1 tests passed on the host. |
 
 The validation layers remain distinct. The live systembag outer plist was
@@ -40,6 +42,8 @@ After system keybag container support, it ran 12 tests in 0.957 s, all passing.
 After the inner envelope and independent fixture changes, it ran 14 tests
 in 1.717 s, all passing. `python3 scripts/generate_synthetic_fixtures.py`
 reproduced the three new public fixtures without a diff.
+After the independent full-rehash command and synthetic difference test, it
+ran 15 tests in 1.948 s, all passing.
 Measured CLI runs found synthetic 4827 in 0.76208 s (4,828 checks) and
 synthetic 9999 in 0.93643 s (10,000 checks). The 0000 case took 0.00078 s
 for one check, too short for a meaningful throughput estimate.

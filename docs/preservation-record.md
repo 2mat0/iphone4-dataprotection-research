@@ -27,3 +27,21 @@ observed time. The data volume also reported `protect` and `noatime`.
 No prior mount-state log or device write audit was found, so earlier mount
 states and actual writes cannot be reconstructed. No mount state was changed
 during this project phase.
+
+An independent second pass used `scripts/verify_private_manifest.py`, which
+streams file bytes through a separate SHA-256 loop without importing the
+toolkit inventory code. It rehashed all 5,653 current regular files and
+matched every path, size and digest in the private manifest. It found zero
+missing, added, changed, unreadable or special entries. The complete second
+set of per-file digests and a preservation addendum are stored beside the
+original private record, with file mode 0600. The addendum records hashes
+of the prior record, original manifest and second-pass results so the chain
+can be checked later. The source acquisition remains incomplete to verify
+because the original source mount and comparison output are unavailable.
+The second pass took 97.58 seconds.
+
+To repeat the comparison, run `python3 scripts/verify_private_manifest.py`
+with the current host directory, the private manifest path and a new output
+path outside the host directory. The command returns a nonzero exit code
+when any entry differs or cannot be read. A synthetic changed-file test
+confirmed that path and exit code.

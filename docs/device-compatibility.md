@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Apple A4 | ARMv7 | Expected for the supplied model | Model and firmware supplied by owner. Ramdisk CPU output unavailable. |
 | Kernel | Kernel version and interfaces | Unverified | The ramdisk root reports iOS 6.1.3 while the mounted system partition reports 7.1.2. Running kernel provenance remains unverified. |
-| SSH ramdisk | Read-only forensic access | Authenticated shell and toolkit probe verified. Read-only mount status not established. | Both HFS mounts lacked a read-only flag. The data mount reported protect and noatime. |
+| SSH ramdisk | Read-only forensic access | Authenticated read-only inspection verified. Both HFS volumes were mounted without a read-only flag when observed. | The mounts were journaled HFS; the data mount reported protect and noatime. Earlier mount states and writes are unverified. |
 | Keybag parser | Historical structural metadata | Verified on generated flat TLV and XML/binary plist wrappers | Unit tests. Existing device metadata was not read. |
 | Crypto primitives | Standard known-answer tests | Verified on host | RFC 6070 and RFC 4231 tests. |
 | USB transport | Reliable authenticated SSH | Two authenticated sessions | Short metadata commands completed over the forward. Sustained transfers remain untested. |
@@ -67,6 +67,8 @@ Its import table includes `IOConnectCallMethod`, `IOServiceOpen` and
 `IOServiceGetMatchingService`; its strings refer to AppleKeyStore and
 AppleEffaceableStorage. These findings establish compiled dependencies,
 not successful service registration or a safe UID-backed operation.
+The offline symbol table also contains keybag and effaceable-storage
+functions. See the offline compatibility review for the exact findings.
 No standalone MobileKeyBag binary was found at the checked path on the
 mounted iOS 7.1.2 system. The mounted kernelcache file is present, but it
 does not identify the kernel currently running the ramdisk. A matching
