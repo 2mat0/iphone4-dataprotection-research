@@ -42,3 +42,11 @@ provided `ls`, `mount`, and `cat`, but no `uname`, `sysctl`, `sw_vers`,
 `hostinfo`, or `ioreg` on its standard path. No keybag bytes were collected.
 Automated approval review rejected a proposed transfer of the complete
 system keybag because it contains sensitive encrypted key material.
+
+The owner subsequently approved private extraction. The toolkit's
+`inspect-device-keybag` command read the file into host process memory and
+reported a 2,999-byte binary plist with a 16-byte `_MKBIV`, an integer
+`_MKBWIPEID` and a 2,880-byte `_MKBPAYLOAD`. The wipe identifier's value and
+the payload bytes were redacted. This confirms the outer system keybag
+container. The inner payload remains opaque to the parser, and UID-backed
+verification remains unverified.

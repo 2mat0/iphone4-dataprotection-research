@@ -25,6 +25,8 @@ def main():
     demo.add_argument("--limit", type=int, default=10000)
     device = commands.add_parser("inspect-device", help="read-only SSH ramdisk compatibility probe")
     device.add_argument("--port", type=int, default=6414)
+    systembag = commands.add_parser("inspect-device-keybag", help="redacted system keybag container inspection")
+    systembag.add_argument("--port", type=int, default=6414)
     report = commands.add_parser("report")
     report.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -44,6 +46,8 @@ def main():
                 status = 130 if result["interrupted"] else 0
             case "inspect-device":
                 result = device_probe.inspect(args.port)
+            case "inspect-device-keybag":
+                result = device_probe.inspect_systembag(args.port)
             case "report":
                 result = {"python": platform.python_version(), "platform": platform.platform(),
                           "openssl": ssl.OPENSSL_VERSION, "scope": "synthetic host benchmark",

@@ -13,6 +13,10 @@ TYPES = {0: "system", 1: "backup", 2: "escrow", 3: "OTA"}
 def inspect(path):
     with path.open("rb") as handle:
         data = handle.read(MAX_BYTES + 1)
+    return inspect_bytes(data)
+
+
+def inspect_bytes(data):
     if len(data) > MAX_BYTES:
         raise ValueError("oversized metadata input")
     if data.startswith((b"bplist00", b"<?xml", b"<plist")):
@@ -20,8 +24,22 @@ def inspect(path):
             wrapper = plistlib.loads(data)
         except (plistlib.InvalidFileException, ValueError, RecursionError, ExpatError, OverflowError) as error:
             raise ValueError("invalid plist") from error
+        if isinstance(wrapper, dict) and "_MKBPAYLOAD" in wrapper:
+            payload = wrapper.get("_MKBPAYLOAD")
+            iv = wrapper.get("_MKBIV")
+            wipe_id = wrapper.get("_MKBWIPEID")
+            if not isinstance(payload, bytes) or not payload:
+                raise ValueError("invalid system keybag payload")
+            if not isinstance(iv, bytes) or len(iv) != 16:
+                raise ValueError("invalid system keybag IV")
+            if type(wipe_id) is not int:
+                raise ValueError("invalid system keybag wipe identifier")
+            return {"format": "systembag-plist", "type": "system",
+                    "container_bytes": len(data), "iv_bytes": len(iv),
+                    "payload_bytes": len(payload), "payload": "opaque",
+                    "wipe_identifier": "redacted"}
         if not isinstance(wrapper, dict) or not isinstance(wrapper.get("BackupKeyBag"), bytes):
-            raise ValueError("expected a plist containing BackupKeyBag bytes")
+            raise ValueError("expected a supported keybag plist")
         result = parse(wrapper["BackupKeyBag"])
         if result["type"] != "backup":
             raise ValueError("BackupKeyBag must contain a backup keybag")

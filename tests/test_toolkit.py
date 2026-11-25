@@ -41,6 +41,18 @@ class ParserTests(unittest.TestCase):
                                                     fmt=fmt))
                 self.assertEqual(keybag_parser.inspect(manifest)["type"], "backup")
 
+    def test_systembag_container(self):
+        wrapper = {"_MKBIV": bytes(16), "_MKBWIPEID": 42,
+                   "_MKBPAYLOAD": bytes(range(32))}
+        data = plistlib.dumps(wrapper, fmt=plistlib.FMT_BINARY)
+        result = keybag_parser.inspect_bytes(data)
+        self.assertEqual(result["format"], "systembag-plist")
+        self.assertEqual(result["payload_bytes"], 32)
+        self.assertNotIn("42", str(result))
+        wrapper["_MKBIV"] = bytes(15)
+        with self.assertRaises(ValueError):
+            keybag_parser.inspect_bytes(plistlib.dumps(wrapper))
+
     def test_malformed(self):
         valid = self.fixture.read_bytes()
         for sample in (b"", valid[:-1], valid + b"BAD!",

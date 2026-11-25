@@ -23,6 +23,7 @@ For offline use from a checkout, replace the executable in these examples with
 ```sh
 iphone4-forensics inspect-keybag fixtures/synthetic/backup-keybag.tlv
 iphone4-forensics inspect-device --port 6414
+iphone4-forensics inspect-device-keybag --port 6414
 iphone4-forensics demo-pin-search --digits 4 --pin 9999
 iphone4-forensics report --output host-report.json
 iphone4-forensics inspect-backup /path/to/working-copy > /outside/manifest.json
@@ -40,6 +41,10 @@ differences, 2 for input or I/O errors, and 130 for interrupted search.
 If the parser reports an unsupported container, check that the input is a flat
 TLV or a plist containing a backup keybag. If installation is unavailable,
 use the offline invocation above. Keep manifests outside the inventory root.
+The device keybag command prompts through SSH and reports only the outer
+system keybag structure. It holds the transferred bytes in process memory
+and does not save them or print key material. Its opaque payload cannot be
+used by this command to verify the original passcode.
 
 - [Architecture and historical sources](docs/architecture.md)
 - [Source review and feasibility](docs/research-findings.md)
