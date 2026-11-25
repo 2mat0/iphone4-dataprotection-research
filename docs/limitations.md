@@ -11,7 +11,8 @@
 - The benchmark uses the host's standard cryptographic backend, synthetic
   parameters and in-memory fixtures. Raw throughput cannot establish
   measured performance on Apple A4 or account for iOS retry policies.
-- Kernel, UID service, device nodes, frameworks, live mount flags and
-  sustained USB reliability remain unverified because SSH authentication failed.
+- A later SSH session confirmed live mount flags and selected paths. Kernel
+  version, CPU output, UID service and sustained USB reliability remain
+  unverified.
 - The project supplies a prepared local repository. GitHub CI will first
   run when the contents are pushed to a configured GitHub repository.
