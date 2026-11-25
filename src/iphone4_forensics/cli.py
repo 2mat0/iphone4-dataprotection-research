@@ -7,7 +7,7 @@ import ssl
 import sys
 from pathlib import Path
 
-from . import backup_inventory, keybag_parser, synthetic_verifier
+from . import backup_inventory, device_probe, keybag_parser, synthetic_verifier
 
 
 def main():
@@ -23,6 +23,8 @@ def main():
     demo.add_argument("--pin", default="9999", help="known synthetic PIN")
     demo.add_argument("--start", type=int, default=0)
     demo.add_argument("--limit", type=int, default=10000)
+    device = commands.add_parser("inspect-device", help="read-only SSH ramdisk compatibility probe")
+    device.add_argument("--port", type=int, default=6414)
     report = commands.add_parser("report")
     report.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -40,6 +42,8 @@ def main():
             case "demo-pin-search":
                 result = synthetic_verifier.search(args.pin, args.start, args.limit)
                 status = 130 if result["interrupted"] else 0
+            case "inspect-device":
+                result = device_probe.inspect(args.port)
             case "report":
                 result = {"python": platform.python_version(), "platform": platform.platform(),
                           "openssl": ssl.OPENSSL_VERSION, "scope": "synthetic host benchmark",

@@ -15,8 +15,10 @@ builds and CI request setuptools 80.9.0.
 | Interrupt/resume | Injected KeyboardInterrupt returned cursor 2. Resume recovered 0042 after 41 further checks. Installed CLI split at 5,000 also recovered 9999. |
 | Inventory | SHA-256 of abc matched the known digest. Identical copies grouped, symlink and FIFO skipped, and added/changed/missing files detected. Test input bytes, mtime and ctime matched before and after reading. |
 | Live assessment | Restricted socket in sandbox. Initial noninteractive authentication failed. Two authenticated follow-up sessions collected live mount flags and verified selected paths. See the compatibility report. |
+| `PYTHONPATH=src python3 -m iphone4_forensics.cli inspect-device --port 6414` | Authenticated run returned mount flags and five selected system paths. UID verifier access remains unverified. |
 | GitHub CI | Workflow prepared. Hosted execution pending a repository and push. |
 
+After the device probe change, the local test suite ran 11 tests in 0.944 s.
 The installed `iphone4-forensics report` measured 0.95036 s for 10,000
 candidates, approximately 10,522 candidates/s. An earlier source invocation
 measured 0.91898 s, about 10,882 candidates/s. HITB 2011 slide 25 reports

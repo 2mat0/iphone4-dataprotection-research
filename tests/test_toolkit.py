@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from iphone4_forensics import backup_inventory, crypto_primitives, keybag_parser, synthetic_verifier
+from iphone4_forensics import backup_inventory, crypto_primitives, device_probe, keybag_parser, synthetic_verifier
 
 
 class CryptoTests(unittest.TestCase):
@@ -107,3 +107,17 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(backup_inventory.compare(backup_inventory.inventory(root), first),
                              {"missing": ["b"], "added": ["c"], "changed": ["a"],
                               "skipped_changed": False})
+
+
+class DeviceProbeTests(unittest.TestCase):
+    def test_nonsecret_probe_output(self):
+        from subprocess import CompletedProcess
+
+        output = "present /dev/disk0\nmount /mnt2 (hfs, local, noatime, protect)\n"
+        with patch.object(device_probe.subprocess, "run",
+                          return_value=CompletedProcess([], 0, output, "")) as run:
+            result = device_probe.inspect()
+        self.assertEqual(result["present_paths"], ["/dev/disk0"])
+        self.assertEqual(result["mounts"]["/mnt2"], "(hfs, local, noatime, protect)")
+        self.assertEqual(result["uid_verifier_access"], "unverified")
+        self.assertEqual(run.call_args.args[0][0], "ssh")

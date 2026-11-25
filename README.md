@@ -22,6 +22,7 @@ For offline use from a checkout, replace the executable in these examples with
 
 ```sh
 iphone4-forensics inspect-keybag fixtures/synthetic/backup-keybag.tlv
+iphone4-forensics inspect-device --port 6414
 iphone4-forensics demo-pin-search --digits 4 --pin 9999
 iphone4-forensics report --output host-report.json
 iphone4-forensics inspect-backup /path/to/working-copy > /outside/manifest.json

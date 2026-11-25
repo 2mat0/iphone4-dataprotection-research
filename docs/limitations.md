@@ -14,5 +14,9 @@
 - A later SSH session confirmed live mount flags and selected paths. Kernel
   version, CPU output, UID service and sustained USB reliability remain
   unverified.
+- The `inspect-device` command needs the existing SSH forward, a trusted
+  host key and interactive authentication. It reports selected paths and
+  mount flags only. The toolkit has no proven route from those facts to the
+  original device passcode.
 - The project supplies a prepared local repository. GitHub CI will first
   run when the contents are pushed to a configured GitHub repository.

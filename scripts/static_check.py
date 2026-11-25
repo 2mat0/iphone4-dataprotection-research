@@ -15,6 +15,9 @@ for path in modules:
                 names.update(alias.name.split(".")[0] for alias in node.names)
             elif isinstance(node, ast.ImportFrom) and node.module:
                 names.add(node.module.split(".")[0])
-        if names & {"socket", "subprocess", "paramiko", "requests"}:
+        blocked = {"socket", "paramiko", "requests"}
+        if path.name != "device_probe.py":
+            blocked.add("subprocess")
+        if names & blocked:
             raise SystemExit(f"Unexpected transport-related import in {path.relative_to(root)}")
 print(f"Static checks passed for {len(modules)} modules.")
