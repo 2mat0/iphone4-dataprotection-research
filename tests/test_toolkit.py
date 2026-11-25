@@ -1,0 +1,109 @@
+import os
+import plistlib
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from iphone4_forensics import backup_inventory, crypto_primitives, keybag_parser, synthetic_verifier
+
+
+class CryptoTests(unittest.TestCase):
+    def test_rfc6070(self):
+        for rounds, expected in (
+            (1, "0c60c80f961f0e71f3a9b524af6012062fe037a6"),
+            (2, "ea6c014dc72d6f8ccd1ed92ace1d41f0d8de8957"),
+            (4096, "4b007901b765489abead49d926f721d065a429c1"),
+        ):
+            self.assertEqual(crypto_primitives.pbkdf2(b"password", b"salt", rounds).hex(),
+                             expected)
+
+    def test_rfc4231(self):
+        self.assertEqual(crypto_primitives.mac(b"\x0b" * 20, b"Hi There").hex(),
+                         "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7")
+
+
+class ParserTests(unittest.TestCase):
+    fixture = Path(__file__).resolve().parents[1] / "fixtures/synthetic/backup-keybag.tlv"
+
+    def test_metadata_and_redaction(self):
+        result = keybag_parser.inspect(self.fixture)
+        self.assertEqual(result["type"], "backup")
+        self.assertEqual(next(r for r in result["records"] if r["tag"] == "WPKY"),
+                         {"tag": "WPKY", "length": 40})
+
+    def test_plist(self):
+        with tempfile.TemporaryDirectory() as temp:
+            manifest = Path(temp) / "Manifest.plist"
+            for fmt in (plistlib.FMT_XML, plistlib.FMT_BINARY):
+                manifest.write_bytes(plistlib.dumps({"BackupKeyBag": self.fixture.read_bytes()},
+                                                    fmt=fmt))
+                self.assertEqual(keybag_parser.inspect(manifest)["type"], "backup")
+
+    def test_malformed(self):
+        valid = self.fixture.read_bytes()
+        for sample in (b"", valid[:-1], valid + b"BAD!",
+                       b"\x00" * (keybag_parser.MAX_BYTES + 1),
+                       struct.pack(">4sI", b"VERS", 0), valid + valid):
+            with self.subTest(length=len(sample)), self.assertRaises(ValueError):
+                keybag_parser.parse(sample)
+
+
+class SyntheticTests(unittest.TestCase):
+    def test_positions(self):
+        for pin in ("0000", "0042", "9999"):
+            with self.subTest(pin=pin):
+                result = synthetic_verifier.search(pin)
+                self.assertEqual((result["pin"], result["checked"]), (pin, int(pin) + 1))
+
+    def test_fixture(self):
+        import json
+        path = ParserTests.fixture.with_name("protected-demo.json")
+        self.assertEqual(json.loads(path.read_text()), synthetic_verifier.protected_fixture("9999"))
+
+    def test_resume_after_interrupt(self):
+        real = synthetic_verifier.candidate_tag
+
+        def interrupt(candidate):
+            if candidate == "0002":
+                raise KeyboardInterrupt
+            return real(candidate)
+
+        with patch.object(synthetic_verifier, "candidate_tag", side_effect=interrupt):
+            first = synthetic_verifier.search("0042")
+        self.assertTrue(first["interrupted"])
+        self.assertEqual(first["next_candidate"], 2)
+        second = synthetic_verifier.search("0042", start=first["next_candidate"])
+        self.assertEqual((second["pin"], second["checked"]), ("0042", 41))
+
+    def test_invalid_pin(self):
+        with self.assertRaises(ValueError):
+            synthetic_verifier.search("１２３４")
+
+
+class InventoryTests(unittest.TestCase):
+    def test_read_only_and_verification(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("a", "b"):
+                (root / name).write_bytes(b"abc")
+            (root / "symbolic").symlink_to("a")
+            os.mkfifo(root / "fifo")
+            before = (root / "a").stat()
+            first = backup_inventory.inventory(root)
+            after = (root / "a").stat()
+            self.assertEqual((before.st_mtime_ns, before.st_ctime_ns),
+                             (after.st_mtime_ns, after.st_ctime_ns))
+            self.assertEqual((root / "a").read_bytes(), b"abc")
+            self.assertEqual(first["duplicates"], [["a", "b"]])
+            self.assertEqual(first["skipped"], ["fifo", "symbolic"])
+            self.assertEqual(first["files"]["a"]["sha256"],
+                             "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+            self.assertFalse(any(backup_inventory.compare(first, first).values()))
+            (root / "a").write_bytes(b"def")
+            (root / "b").unlink()
+            (root / "c").touch()
+            self.assertEqual(backup_inventory.compare(backup_inventory.inventory(root), first),
+                             {"missing": ["b"], "added": ["c"], "changed": ["a"],
+                              "skipped_changed": False})

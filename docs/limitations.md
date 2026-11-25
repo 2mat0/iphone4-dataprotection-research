@@ -1,0 +1,17 @@
+# Limitations
+
+- Metadata support covers a bounded subset of flat historical TLV and
+  plist-wrapped backup keybags. Structural inspection cannot establish
+  authenticity, firmware provenance or the correctness of wrapped keys.
+- Inventory measures regular file bytes and reports skipped special paths.
+  It is a manifest comparison for stable working copies. Directory metadata,
+  ACLs, extended attributes, changes reverted during scanning and atomic
+  snapshot semantics are outside its scope. Host filesystem reads can
+  affect access time.
+- The benchmark uses the host's standard cryptographic backend, synthetic
+  parameters and in-memory fixtures. Raw throughput cannot establish
+  measured performance on Apple A4 or account for iOS retry policies.
+- Kernel, UID service, device nodes, frameworks, live mount flags and
+  sustained USB reliability remain unverified because SSH authentication failed.
+- The project supplies a prepared local repository. GitHub CI will first
+  run when the contents are pushed to a configured GitHub repository.

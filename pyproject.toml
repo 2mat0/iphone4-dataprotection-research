@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iphone4-forensics"
+version = "0.1.0"
+description = "Read-only backup inventory and synthetic PIN research"
+requires-python = ">=3.11"
+dependencies = []
+license = "0BSD"
+
+[project.scripts]
+iphone4-forensics = "iphone4_forensics.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
