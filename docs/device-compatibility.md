@@ -3,7 +3,7 @@
 | Component | Requirement | Status | Evidence |
 |---|---|---|---|
 | Apple A4 | ARMv7 | Expected for the supplied model | Model and firmware supplied by owner. Ramdisk CPU output unavailable. |
-| Kernel | Kernel version and interfaces | Unverified | Authenticated shell lacked uname and sysctl on its standard executable path. Installed firmware and ramdisk kernel may differ. |
+| Kernel | Kernel version and interfaces | Unverified | The ramdisk root reports iOS 6.1.3 while the mounted system partition reports 7.1.2. Running kernel provenance remains unverified. |
 | SSH ramdisk | Read-only forensic access | Authenticated shell and toolkit probe verified. Read-only mount status not established. | Both HFS mounts lacked a read-only flag. The data mount reported protect and noatime. |
 | Keybag parser | Historical structural metadata | Verified on generated flat TLV and XML/binary plist wrappers | Unit tests. Existing device metadata was not read. |
 | Crypto primitives | Standard known-answer tests | Verified on host | RFC 6070 and RFC 4231 tests. |
@@ -50,3 +50,10 @@ reported a 2,999-byte binary plist with a 16-byte `_MKBIV`, an integer
 the payload bytes were redacted. This confirms the outer system keybag
 container. The inner payload remains opaque to the parser, and UID-backed
 verification remains unverified.
+
+Read-only parsing of `SystemVersion.plist` established that the ramdisk root
+reports iPhone OS 6.1.3 (10B329), while `/mnt1` reports iPhone OS 7.1.2
+(11D257). The root filesystem's MobileKeyBag framework belongs to an older
+environment. These plists do not identify the running kernel build or prove
+framework and kernel interface compatibility. No persistent device changes
+were made.

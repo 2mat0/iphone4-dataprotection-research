@@ -21,6 +21,7 @@ def main():
     demo = commands.add_parser("demo-pin-search")
     demo.add_argument("--digits", type=int, choices=[4], default=4)
     demo.add_argument("--pin", default="9999", help="known synthetic PIN")
+    demo.add_argument("--fixture", type=Path, help="independently generated synthetic verifier JSON")
     demo.add_argument("--start", type=int, default=0)
     demo.add_argument("--limit", type=int, default=10000)
     device = commands.add_parser("inspect-device", help="read-only SSH ramdisk compatibility probe")
@@ -42,7 +43,11 @@ def main():
                 result = backup_inventory.compare(backup_inventory.inventory(args.path), expected)
                 status = int(any(result.values()))
             case "demo-pin-search":
-                result = synthetic_verifier.search(args.pin, args.start, args.limit)
+                if args.fixture:
+                    fixture = json.loads(args.fixture.read_text(encoding="utf-8"))
+                    result = synthetic_verifier.search_fixture(fixture, args.start, args.limit)
+                else:
+                    result = synthetic_verifier.search(args.pin, args.start, args.limit)
                 status = 130 if result["interrupted"] else 0
             case "inspect-device":
                 result = device_probe.inspect(args.port)

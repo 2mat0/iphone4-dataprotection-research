@@ -18,5 +18,8 @@
   host key and interactive authentication. It reports selected paths and
   mount flags only. The toolkit has no proven route from those facts to the
   original device passcode.
+- The ramdisk root reports iOS 6.1.3 and the mounted system reports 7.1.2.
+  The running kernel version and AppleKeyStore compatibility are unverified.
+  The encrypted BAG1-protected payload remains opaque to the parser.
 - The project supplies a prepared local repository. GitHub CI will first
   run when the contents are pushed to a configured GitHub repository.

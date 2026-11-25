@@ -25,6 +25,7 @@ iphone4-forensics inspect-keybag fixtures/synthetic/backup-keybag.tlv
 iphone4-forensics inspect-device --port 6414
 iphone4-forensics inspect-device-keybag --port 6414
 iphone4-forensics demo-pin-search --digits 4 --pin 9999
+iphone4-forensics demo-pin-search --fixture fixtures/synthetic/pin-4827.json
 iphone4-forensics report --output host-report.json
 iphone4-forensics inspect-backup /path/to/working-copy > /outside/manifest.json
 iphone4-forensics verify-integrity /path/to/working-copy --manifest /outside/manifest.json
@@ -33,6 +34,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 The full demo returns synthetic PIN `9999`, `checked: 10000` and
 `next_candidate: 10000`. Run with `--limit 5000` for a deterministic split.
+The fixture option uses independently generated synthetic verifiers with
+distinct salts and iteration counts.
 Resume with the same synthetic PIN and `--start 5000`, or use the reported
 `next_candidate` after Ctrl+C. The report command creates a new file exclusively
 when given an output path. CLI exit codes are 0 for success, 1 for manifest

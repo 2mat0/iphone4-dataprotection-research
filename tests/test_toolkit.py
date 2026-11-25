@@ -52,6 +52,10 @@ class ParserTests(unittest.TestCase):
         wrapper["_MKBIV"] = bytes(15)
         with self.assertRaises(ValueError):
             keybag_parser.inspect_bytes(plistlib.dumps(wrapper))
+        wrapper["_MKBIV"] = bytes(16)
+        wrapper["_MKBPAYLOAD"] = bytes(15)
+        with self.assertRaises(ValueError):
+            keybag_parser.inspect_bytes(plistlib.dumps(wrapper))
 
     def test_malformed(self):
         valid = self.fixture.read_bytes()
@@ -60,6 +64,17 @@ class ParserTests(unittest.TestCase):
                        struct.pack(">4sI", b"VERS", 0), valid + valid):
             with self.subTest(length=len(sample)), self.assertRaises(ValueError):
                 keybag_parser.parse(sample)
+
+    def test_decrypted_envelope(self):
+        path = self.fixture.with_name("decrypted-keybag-synthetic.plist")
+        result = keybag_parser.inspect(path)
+        self.assertEqual((result["format"], result["type"]), ("data-sign", "system"))
+        self.assertEqual(result["signature"], "present-unverified")
+        self.assertEqual(result["data"]["records"][0]["value"], 4)
+        blob = plistlib.loads(path.read_bytes())["KeyBagKeys"]
+        for invalid in (blob[:-1], blob + b"BAD", blob[:8] + blob[9:]):
+            with self.subTest(length=len(invalid)), self.assertRaises(ValueError):
+                keybag_parser.parse_data_sign(invalid)
 
 
 class SyntheticTests(unittest.TestCase):
@@ -77,10 +92,10 @@ class SyntheticTests(unittest.TestCase):
     def test_resume_after_interrupt(self):
         real = synthetic_verifier.candidate_tag
 
-        def interrupt(candidate):
+        def interrupt(candidate, salt, rounds):
             if candidate == "0002":
                 raise KeyboardInterrupt
-            return real(candidate)
+            return real(candidate, salt, rounds)
 
         with patch.object(synthetic_verifier, "candidate_tag", side_effect=interrupt):
             first = synthetic_verifier.search("0042")
@@ -92,6 +107,18 @@ class SyntheticTests(unittest.TestCase):
     def test_invalid_pin(self):
         with self.assertRaises(ValueError):
             synthetic_verifier.search("１２３４")
+
+    def test_independent_fixtures(self):
+        import json
+        for pin in ("0000", "4827"):
+            with self.subTest(pin=pin):
+                path = ParserTests.fixture.with_name(f"pin-{pin}.json")
+                fixture = json.loads(path.read_text())
+                result = synthetic_verifier.search_fixture(fixture)
+                self.assertEqual((result["pin"], result["checked"]),
+                                 (pin, int(pin) + 1))
+                invalid = dict(fixture, tag_hex="0" * 64)
+                self.assertIsNone(synthetic_verifier.search_fixture(invalid, limit=100)["pin"])
 
 
 class InventoryTests(unittest.TestCase):

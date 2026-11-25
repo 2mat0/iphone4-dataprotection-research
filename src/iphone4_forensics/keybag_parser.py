@@ -28,7 +28,7 @@ def inspect_bytes(data):
             payload = wrapper.get("_MKBPAYLOAD")
             iv = wrapper.get("_MKBIV")
             wipe_id = wrapper.get("_MKBWIPEID")
-            if not isinstance(payload, bytes) or not payload:
+            if not isinstance(payload, bytes) or len(payload) < 16 or len(payload) % 16:
                 raise ValueError("invalid system keybag payload")
             if not isinstance(iv, bytes) or len(iv) != 16:
                 raise ValueError("invalid system keybag IV")
@@ -38,6 +38,8 @@ def inspect_bytes(data):
                     "container_bytes": len(data), "iv_bytes": len(iv),
                     "payload_bytes": len(payload), "payload": "opaque",
                     "wipe_identifier": "redacted"}
+        if isinstance(wrapper, dict) and isinstance(wrapper.get("KeyBagKeys"), bytes):
+            return parse_data_sign(wrapper["KeyBagKeys"])
         if not isinstance(wrapper, dict) or not isinstance(wrapper.get("BackupKeyBag"), bytes):
             raise ValueError("expected a supported keybag plist")
         result = parse(wrapper["BackupKeyBag"])
@@ -45,6 +47,32 @@ def inspect_bytes(data):
             raise ValueError("BackupKeyBag must contain a backup keybag")
         return result
     return parse(data)
+
+
+def parse_data_sign(blob):
+    """Inspect the DATA/SIGN envelope of a synthetic decrypted keybag plist."""
+    if not blob or len(blob) > MAX_BYTES:
+        raise ValueError("empty or oversized KeyBagKeys blob")
+    fields = {}
+    offset = 0
+    while offset < len(blob):
+        if len(blob) - offset < 8:
+            raise ValueError("truncated DATA/SIGN header")
+        tag, size = struct.unpack_from(">4sI", blob, offset)
+        offset += 8
+        if tag not in {b"DATA", b"SIGN"} or tag in fields:
+            raise ValueError("unsupported or duplicate DATA/SIGN tag")
+        if size > len(blob) - offset:
+            raise ValueError("truncated DATA/SIGN value")
+        fields[tag] = blob[offset:offset + size]
+        offset += size
+    if b"DATA" not in fields or (b"SIGN" in fields and len(fields[b"SIGN"]) != 20):
+        raise ValueError("missing DATA or invalid SIGN length")
+    result = parse(fields[b"DATA"])
+    return {"format": "data-sign", "type": result["type"],
+            "signature": "present-unverified" if b"SIGN" in fields else "absent",
+            "signature_bytes": len(fields.get(b"SIGN", b"")),
+            "data": result}
 
 
 def parse(data):

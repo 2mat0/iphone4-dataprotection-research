@@ -6,6 +6,10 @@ HMAC-SHA256 over a fixed domain label gives a verifier tag. The search checks
 the zero-padded values in ascending order with a constant-time tag comparison.
 The default known PIN is 9999, so a complete run checks all 10,000 candidates.
 The JSON fixture records the expected salt, rounds and tag.
+Additional fixtures for 0000 and 4827 were generated through separate
+standard-library calls, outside the toolkit functions, with distinct salts
+and iteration counts. The CLI accepts them with `--fixture`. A wrong verifier
+is exercised as a negative case.
 
 This synthetic construction illustrates why a copyable verifier is sufficient
 for an offline experiment. Apple's system keybag depends on hardware-bound

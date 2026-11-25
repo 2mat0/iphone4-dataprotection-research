@@ -18,10 +18,19 @@ builds and CI request setuptools 80.9.0.
 | `PYTHONPATH=src python3 -m iphone4_forensics.cli inspect-device --port 6414` | Authenticated run returned mount flags and five selected system paths. UID verifier access remains unverified. |
 | Directory check on the ramdisk | The expected `systembag.kb` and `backup_keys_cache.db` names were present under `/mnt2/keybags`. Contents were not read. |
 | `PYTHONPATH=src python3 -m iphone4_forensics.cli inspect-device-keybag --port 6414` | After owner approval, the command reported a 2,999-byte binary plist with a 16-byte IV and 2,880-byte opaque payload. Identifier and payload bytes were redacted. |
+| Synthetic decrypted keybag fixture | Parser recognized `KeyBagKeys` with `DATA` and `SIGN`, then rejected truncation and malformed lengths. The fixture generator uses only public synthetic bytes. |
+| Independent PIN fixtures | 0000 recovered after 1 check, 4827 after 4,828 checks. Wrong verifier yielded no match in a 100-candidate negative run. |
+| Ramdisk and mounted system plists | Ramdisk root reported 6.1.3 (10B329), mounted `/mnt1` reported 7.1.2 (11D257). Running kernel build still unverified. |
 | GitHub CI | Workflow prepared. Hosted execution pending a repository and push. |
 
 After the device probe change, the local test suite ran 11 tests in 0.944 s.
 After system keybag container support, it ran 12 tests in 0.957 s, all passing.
+After the inner envelope and independent fixture changes, it ran 14 tests
+in 1.717 s, all passing. `python3 scripts/generate_synthetic_fixtures.py`
+reproduced the three new public fixtures without a diff.
+Measured CLI runs found synthetic 4827 in 0.76208 s (4,828 checks) and
+synthetic 9999 in 0.93643 s (10,000 checks). The 0000 case took 0.00078 s
+for one check, too short for a meaningful throughput estimate.
 The installed `iphone4-forensics report` measured 0.95036 s for 10,000
 candidates, approximately 10,522 candidates/s. An earlier source invocation
 measured 0.91898 s, about 10,882 candidates/s. HITB 2011 slide 25 reports

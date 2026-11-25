@@ -19,6 +19,14 @@ big-endian lengths, bag header fields and repeated class records. The toolkit
 reports structural metadata and suppresses bytes for wrapped keys, salts,
 UUIDs, public keys and MACs.
 
+Historical source describes the systembag outer plist's `_MKBPAYLOAD` as
+AES-256-CBC ciphertext protected by a BAG1 locker from Effaceable Storage.
+After decryption, the plaintext is another plist containing `KeyBagKeys`.
+That field contains a `DATA` record with keybag TLVs and a possible `SIGN`
+record. Structure alone cannot authenticate the signature. The toolkit
+parses this inner form from synthetic plaintext samples and leaves the live
+encrypted payload opaque.
+
 Apple describes a device-unique UID embedded in hardware and accessible
 through the AES engine without exposing its raw value. For the system keybag,
 the passcode is bound to that hardware. Historical researchers identify
@@ -42,3 +50,4 @@ Sources:
 - [Apple iOS Security, February 2014, encryption and glossary](https://www.apple.com.cn/iphone/business/docs/iOS_Security_Feb14.pdf)
 - [Bédrune and Sigwald, iPhone Data Protection in Depth, HITB 2011](https://archive.conference.hitb.org/hitbsecconf2011ams/materials/D2T2%20-%20Jean-Baptiste%20Be%CC%81drune%20%26%20Jean%20Sigwald%20-%20iPhone%20Data%20Protection%20in%20Depth.pdf)
 - [Historical keybag source](https://github.com/dinosec/iphone-dataprotection/blob/master/python_scripts/keystore/keybag.py)
+- [Historical AppleKeyStore ramdisk source](https://github.com/nabla-c0d3/iphone-dataprotection/blob/master/ramdisk_tools/AppleKeyStore.c)

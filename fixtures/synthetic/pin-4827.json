@@ -1,0 +1,6 @@
+{
+  "format": "synthetic-v1",
+  "salt_hex": "696e646570656e64656e742d636173652d34383237",
+  "rounds": 1700,
+  "tag_hex": "c93e9348575b95feeb06c192839916a77401323d1a81de097cbd71df5982b576"
+}
