@@ -57,3 +57,17 @@ reports iPhone OS 6.1.3 (10B329), while `/mnt1` reports iPhone OS 7.1.2
 environment. These plists do not identify the running kernel build or prove
 framework and kernel interface compatibility. No persistent device changes
 were made.
+
+After the host preservation record was completed, the ramdisk's
+`MobileKeyBag.framework/MobileKeyBag` binary was copied privately for
+static review. It is a 47,968-byte ARMv7 Mach-O shared library with SHA-256
+`b769023373f07823d0acfdbea7592adeaadf34f8e2144d5ada0c899a42ed5ef4`.
+Its load commands reference Security, IOKit, CoreFoundation and libSystem.
+Its import table includes `IOConnectCallMethod`, `IOServiceOpen` and
+`IOServiceGetMatchingService`; its strings refer to AppleKeyStore and
+AppleEffaceableStorage. These findings establish compiled dependencies,
+not successful service registration or a safe UID-backed operation.
+No standalone MobileKeyBag binary was found at the checked path on the
+mounted iOS 7.1.2 system. The mounted kernelcache file is present, but it
+does not identify the kernel currently running the ramdisk. A matching
+ramdisk kernel image was not found at the checked paths.

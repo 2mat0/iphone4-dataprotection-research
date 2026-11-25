@@ -21,6 +21,18 @@ builds and CI request setuptools 80.9.0.
 | Synthetic decrypted keybag fixture | Parser recognized `KeyBagKeys` with `DATA` and `SIGN`, then rejected truncation and malformed lengths. The fixture generator uses only public synthetic bytes. |
 | Independent PIN fixtures | 0000 recovered after 1 check, 4827 after 4,828 checks. Wrong verifier yielded no match in a 100-candidate negative run. |
 | Ramdisk and mounted system plists | Ramdisk root reported 6.1.3 (10B329), mounted `/mnt1` reported 7.1.2 (11D257). Running kernel build still unverified. |
+| Host recovery directory | 5,653 files and 3,193,133,734 bytes inventoried in 123.21 s. Private manifest and acquisition record created outside the repository. One independently rehashed file matched. Completeness remains unverified. |
+| `python3 scripts/validate_host_crypto.py` | NIST AES-256-CBC encryption and decryption and RFC 2202 HMAC-SHA1 tests passed on the host. |
+
+The validation layers remain distinct. The live systembag outer plist was
+parsed and its field lengths reported. The encrypted inner payload was not
+decrypted. A generated plaintext `KeyBagKeys` envelope passed structural
+tests, but it is synthetic. Host AES operations passed a published vector;
+no device AES operation was called. The historical `SIGN` field was
+recognized but no real keybag signature was authenticated. The RFC 2202
+HMAC test establishes only that the host primitive behaves as expected.
+[NIST SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final),
+[RFC 2202](https://www.rfc-editor.org/rfc/rfc2202)
 | GitHub CI | Workflow prepared. Hosted execution pending a repository and push. |
 
 After the device probe change, the local test suite ran 11 tests in 0.944 s.

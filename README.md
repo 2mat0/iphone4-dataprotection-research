@@ -54,5 +54,6 @@ used by this command to verify the original passcode.
 - [Device compatibility](docs/device-compatibility.md)
 - [Synthetic cryptography](docs/cryptography.md)
 - [Forensic workflow](docs/forensic-workflow.md)
+- [Host preservation record](docs/preservation-record.md)
 - [Validation results](docs/validation.md)
 - [Limitations](docs/limitations.md)

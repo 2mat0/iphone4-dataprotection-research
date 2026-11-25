@@ -14,5 +14,6 @@ jobs:
       - run: python -m pip install .
       - run: python -m compileall -q src tests
       - run: python scripts/static_check.py
+      - run: python scripts/validate_host_crypto.py
       - run: python -m unittest discover -s tests -v
       - run: iphone4-forensics inspect-keybag fixtures/synthetic/backup-keybag.tlv
