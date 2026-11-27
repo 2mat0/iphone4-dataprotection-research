@@ -37,7 +37,7 @@ authenticated. The RFC 2202
 HMAC test establishes only that the host primitive behaves as expected.
 [NIST SP 800-38A](https://csrc.nist.gov/pubs/sp/800/38/a/final),
 [RFC 2202](https://www.rfc-editor.org/rfc/rfc2202)
-| GitHub CI | Workflow prepared. Hosted execution pending a repository and push. |
+| GitHub CI | The first push to `2mat0/iphone4-dataprotection-research` `main` ran the Tests workflow successfully for commit `1d8bcb4` ([run 45951863286](https://github.com/2mat0/iphone4-dataprotection-research/actions/runs/45951863286)). |
 
 After the device probe change, the local test suite ran 11 tests in 0.944 s.
 After system keybag container support, it ran 12 tests in 0.957 s, all passing.

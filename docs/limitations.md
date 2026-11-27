@@ -24,5 +24,6 @@
   installed system reports 11D257. AppleKeyStore user-client opening works,
   but compatibility with the installed system keybag is unverified. The
   encrypted BAG1-protected payload remains opaque to the parser.
-- The project supplies a prepared local repository. GitHub CI will first
-  run when the contents are pushed to a configured GitHub repository.
+- The project is published at [2mat0/iphone4-dataprotection-research](https://github.com/2mat0/iphone4-dataprotection-research).
+  Its first GitHub Actions run passed for commit `1d8bcb4`; later workflow
+  results should be checked against their own commits.
